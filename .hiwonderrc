@@ -1,0 +1,77 @@
+#!/bin/bash
+
+export AUDIODRIVER=alsa
+
+export PATH="/home/ubuntu/.local/bin:$PATH"
+export CUDA_HOME=/usr/local/cuda
+export PATH=$CUDA_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
+#export LD_PRELOAD=/home/ubuntu/third_party/Open3D/build/lib/Release/libOpen3D.so
+export ROSDISTRO_INDEX_URL=https://mirrors.tuna.tsinghua.edu.cn/rosdistro/index-v4.yaml
+export working_space=/home/ubuntu
+
+# colcon_cd
+export _colcon_cd_root=/opt/ros/humble
+export RCUTILS_COLORIZED_OUTPUT=1
+source /usr/share/colcon_cd/function/colcon_cd.sh
+source /usr/share/colcon_argcomplete/hook/colcon-argcomplete.zsh
+#node
+export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
+
+source /opt/ros/humble/local_setup.zsh
+source $working_space/ros2_ws/install/local_setup.zsh
+source $working_space/third_party/third_party_ws/install/local_setup.zsh
+source $working_space/third_party/orbbec_ws/install/local_setup.zsh
+eval "$(register-python-argcomplete3 ros2)"
+eval "$(register-python-argcomplete3 colcon)"
+sudo chmod 666 /dev/i2c-7
+serial_num=$(cat /proc/device-tree/serial-number)
+
+serial_num=${serial_num: -10}
+
+sn="${serial_num}00000000000000000000000000"
+sn="${sn:0:32}"
+
+HW_WIFI_AP_SSID="HW-${sn:0:8}"
+# Current version 当期版本
+export VERSION="|V1.0.1|App_ROS2_1.0|2025-12-11|"
+
+
+# Camera type 摄像头类型:GEMINI/USB_CAM
+export CAMERA_TYPE=GEMINI
+
+# Machine type 机器类型：JETARM_STARTER/JETARM_ADVANCED
+export MACHINE_TYPE=JETARM_ADVANCED
+
+# Language Settings mainly involve the voice part: Chinese/English 语言设置，主要涉及语音部分：Chinese/English
+export ASR_LANGUAGE=English
+
+# Chassis type 底盘类型:Tank/Mecanum/Slide_Rail/Conveyor_Belt
+export CHASSIS_TYPE=None
+
+#Microphone type 麦克风类型, xf/wonderecho
+export MIC_TYPE=None
+
+# 大模型类型设置：online/offline
+export ASR_MODE=online
+
+# Network ip 网络ip
+WIRED_IP=$(ifconfig eth0 | grep 'inet ' | awk '{print $2}')
+export HW_WIFI_AP_SSID=$HW_WIFI_AP_SSID
+export need_compile=False
+export ROS_DOMAIN_ID=5
+export HW_WIFI_AP_SSID=$HW_WIFI_AP_SSID
+export CYCLONEDDS_URI=file:///etc/cyclonedds/config.xml
+
+echo -e "----------------------------------------------
+当前环境是ROS2|The current environment is ROS2
+----------------------------------------------"
+echo -e "|CAMERA|CHASSIS|MIC|ASR_MODE|: \033[32m|$CAMERA_TYPE|$CHASSIS_TYPE|$MIC_TYPE|$ASR_MODE|\033[0m"
+echo -e "|MACHINE|LANGUAGE|: \033[32m|$MACHINE_TYPE|$ASR_LANGUAGE|\033[0m"
+echo -e "|HOST|ROS_DOMAIN_ID|: \033[32m|$HOST|$ROS_DOMAIN_ID|\033[0m"
+echo -e "|AP_SSID|IP|: \033[32m|$HW_WIFI_AP_SSID|$WIRED_IP|\033[0m"
+echo -e "VERSION: \033[32m$VERSION\033[0m"
+
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+export PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native"
+
